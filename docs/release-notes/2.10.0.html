@@ -60,6 +60,7 @@
   .sub { fill: var(--soft); font: 12px system-ui, sans-serif; text-anchor: middle; }
   .edge { stroke: var(--ink); stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
   .edge.a { stroke: var(--accent); stroke-width: 2.2; marker-end: url(#arrow-a); }
+  .ah { fill: var(--accent); }
   table { width: 100%; border-collapse: collapse; margin: 12px 0 18px; font-size: 15.5px; }
   th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
   th { color: var(--soft); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
@@ -94,7 +95,7 @@
 <h2>Get it</h2>
 <ol class="steps">
   <li>Run <code>cl update</code>, then <code>cl --version</code>. It reads <code>2.10.0</code> or newer.</li>
-  <li>The plugin updates by itself at the next start of Claude Code. If your wheel is older, it reminds you once per session in a CrossLoom project folder.</li>
+  <li>The plugin (0.6.0) arrives by itself at the next start of Claude Code when auto-update is on for the marketplace (<code>"autoUpdate": true</code>). Without it, run <code>/plugin marketplace update crossloom</code> in Claude Code; <code>/plugin</code> shows the installed version. From 0.6.0 on, the plugin reminds you at the start of a session in a CrossLoom project folder when your wheel is older.</li>
   <li>Run <code>cl workflows</code> to list the definitions; the row numbers work in the next commands.</li>
 </ol>
 
@@ -143,7 +144,7 @@ The exit code is 1 when a finding is an error, or when the definition could not 
 
 <table>
   <tr><th>Severity</th><th>What it means</th><th>Examples</th></tr>
-  <tr><td><span class="tag err">error</span></td><td>The structure is inconsistent: something names a thing that is not there.</td><td>an edge to no action, a variable that is not defined, two actions with one id</td></tr>
+  <tr><td><span class="tag err">error</span></td><td>The structure is inconsistent: something names a thing that is not there, or two things clash.</td><td>an edge to no action, a variable that is not defined, two actions with one id</td></tr>
   <tr><td><span class="tag warn">warning</span></td><td>The structure is fine, and the run may not do what the picture suggests.</td><td>a fan-out that meets again, an End that drops queued branches, a dead end</td></tr>
   <tr><td><span class="tag hint">hint</span></td><td>Worth a look; often intended.</td><td>an output nobody wired, an unwired Error output</td></tr>
 </table>
@@ -153,7 +154,7 @@ The exit code is 1 when a finding is an error, or when the definition could not 
   <svg viewBox="0 0 760 230" role="img" aria-label="A workflow where one output leads to two actions that both lead to the same next action">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
-      <marker id="arrow-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f6f8b"/></marker>
+      <marker id="arrow-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
     </defs>
     <g color="currentColor">
       <rect class="node" x="10" y="90" width="110" height="46" rx="10"/><text class="lbl" x="65" y="113">Check order</text>
@@ -184,7 +185,7 @@ The exit code is 1 when a finding is an error, or when the definition could not 
   <tr><td><code>execute-kind-mismatch</code></td><td><span class="tag err">error</span></td><td>The Action Type says one kind, the executable is another.</td></tr>
   <tr><td><code>execute-missing</code></td><td><span class="tag warn">warning</span></td><td>No object with that id is visible: deleted, or not visible to your login.</td></tr>
   <tr><td><code>execute-unknown-parameter</code></td><td><span class="tag warn">warning</span></td><td>The action passes a parameter the executable does not list. Catches typos.</td></tr>
-  <tr><td><code>execute-parameters-unreadable</code></td><td><span class="tag warn">warning</span></td><td>The Parameters text is in neither stored form.</td></tr>
+  <tr><td><code>execute-parameters-unreadable</code></td><td><span class="tag warn">warning</span></td><td>The Parameters text is in neither stored form. Needs no instance.</td></tr>
   <tr><td><code>execute-parameter-not-passed</code></td><td><span class="tag hint">hint</span></td><td>Trusted SQL and Lookup only: a listed parameter is not passed.</td></tr>
 </table>
 <p>Where the instance gives no usable parameter list, <code>lint</code> says so in its last line
@@ -192,12 +193,13 @@ The exit code is 1 when a finding is an error, or when the definition could not 
 
 <h2>Good to know</h2>
 <div class="note"><strong>Both verbs call the active instance.</strong>
-One object read and one helper call per executable. <code>--no-resolve</code> turns that off,
+One object read and one helper call per executable. <code>--no-resolve</code> turns those calls off
+(the definition is still loaded),
 and <code>cl workflows lint --file &lt;export.ttxw&gt;</code> checks an exported document with no call at all.
 Check <code>cl env show</code> before you run them.</div>
 <ul>
-  <li><strong>Read-only.</strong> The CLI does not write definitions. Change a workflow in the Workflow Designer, then run <code>lint</code>.</li>
-  <li><strong>Honest about what is known.</strong> Where the engine's behaviour was not measured, the message says "was not measured". Treat that as unknown, not as harmless.</li>
+  <li><strong>Both verbs only read.</strong> The CLI has no verb that writes a definition. Change a workflow in the Workflow Designer, then run <code>lint</code>.</li>
+  <li><strong>Honest about what is known.</strong> A message that says "can" or "was not measured" marks behaviour nobody measured: treat it as unknown, not as harmless. A few sentences rest on the product owner's word and not on a measurement (for example that a failing action with nothing on its Error output stops the instance as failed); the plugin's workflows skill says for each statement what it rests on.</li>
   <li><strong>Your Claude.</strong> Ask it to review a workflow; with the plugin it reaches for <code>show</code> and <code>lint</code> by itself.</li>
 </ul>
 
