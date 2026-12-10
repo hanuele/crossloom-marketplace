@@ -1,5 +1,24 @@
 # Changelog — crossloom plugin
 
+## 0.6.0 — 2026-12-10
+
+**Wheel floor raised: `min_cl_version` `1.0.0` → `2.10.0`.** A fourth Skill, `workflows`.
+
+- **New Skill `crossloom:workflows`.** It fires when you read, review, check or change a
+  CrossLoom workflow definition, and teaches the two verbs crossloom-cli gained in 2.9.0, as
+  they are since 2.10.0: `cl workflows show` (one definition as actions and edges, with what
+  each CrossLoom Execute action runs) and `cl workflows lint` (inconsistent structure, and
+  the traps the workflow engine does not report: a fan-out that meets again, an End that
+  drops queued branches, a dead end, a parameter the executable does not list). The Skill
+  says for each statement about the engine whether it was measured, is the product owner's
+  statement, or was not measured.
+- **The floor moves to 2.10.0** because the Skill routes to those verbs: on a wheel older
+  than 2.9.0 `cl workflows show` and `lint` do not exist, and before 2.10.0 they do not
+  resolve CrossLoom Execute. The SessionStart `check_wheel_version.py`
+  nudge now asks every developer below 2.10.0 to run `cl update`.
+- `CONVENTIONS.md` and the `orient` Skill point to the new Skill. No hook, MCP-wiring or
+  knowledge-sheet change.
+
 ## 0.5.4 — 2026-11-17
 
 **Wheel floor unchanged (`min_cl_version` = `1.0.0`).** macOS/Linux launcher only (#601299).
