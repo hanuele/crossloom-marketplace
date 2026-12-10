@@ -38,7 +38,8 @@ nothing, measured on a dev instance, so a check after saving is the only guard.)
   The split is lexical: a literal text that happens to hold two equal delimiters (`$5 and
   $6`) is shown as a reference too. Whenever a part reads as a reference, the stored text
   follows in `[stored: …]`: check it before you call something a reference. The Designer
-  itself takes only `$` + letters, digits and `_` + `$` as an output reference.
+  itself takes only `$` + letters, digits and `_` + `$` as an output reference (read in
+  the code of its input dialog).
 - **Edges**: `[1] A --Output--> [2] B`, one line per edge. The same output of one action on
   two lines is a fan-out. "mapped to `&G&`" means the output's value is also written to
   that global variable.
@@ -53,8 +54,9 @@ nothing, measured on a dev instance, so a check after saving is the only guard.)
 ## What `lint` reports
 
 Findings come in three severities. The exit code is 1 when a finding is an **error**, and
-also when the definition could not be loaded or read (then one `Error: …` line is printed
-and there are no findings); warnings and hints alone exit 0.
+also when the definition could not be loaded or read (then one `Error: …` line is printed,
+with `--json` an object with the one key `error`, and there are no findings); warnings
+and hints alone exit 0.
 
 | Severity | Codes | Meaning |
 |---|---|---|
@@ -107,8 +109,9 @@ Mind which environment is active before you run either verb (`cl env show`).
   passed.
 - The instance's list is not always usable. It can be empty for an executable that takes
   parameters, and it can hold entries that are no names. When it holds no usable name,
-  `lint` compares nothing for that action; when it holds names beside such entries, it
-  checks the passed names against them and skips the not-passed hint.
+  `lint` compares no parameter for that action (kind and existence are still checked);
+  when it holds names beside such entries, it checks the passed names against them and
+  skips the not-passed hint.
 - An instance that does not carry the parameter-names script gives no list at all. `lint`
   then still checks kind and existence and reports the parameters as not checked
   (`parameters: no usable list from the instance`). That says nothing about the workflow.
