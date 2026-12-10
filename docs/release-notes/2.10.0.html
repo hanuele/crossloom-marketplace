@@ -95,7 +95,7 @@
 <h2>Get it</h2>
 <ol class="steps">
   <li>Run <code>cl update</code>, then <code>cl --version</code>. It reads <code>2.10.0</code> or newer.</li>
-  <li>The plugin (0.6.0) arrives by itself at the next start of Claude Code when auto-update is on for the marketplace (<code>"autoUpdate": true</code>). Without it, run <code>/plugin marketplace update crossloom</code> and then <code>/reload-plugins</code> in Claude Code; <code>/plugin</code> shows the installed version, and the repository's README shows where <code>autoUpdate</code> goes. From 0.6.0 on, the plugin reminds you at the start of a session in a CrossLoom project folder when your wheel is older.</li>
+  <li>The plugin (0.6.0) arrives at a start of Claude Code when auto-update is on for the marketplace (<code>"autoUpdate": true</code>; the repository's README shows where it goes). If <code>/plugin</code> still shows an older version, run <code>/plugin marketplace update crossloom</code> and then <code>/reload-plugins</code>. From 0.6.0 on, the plugin reminds you at the start of a session in a CrossLoom project folder when your wheel is older.</li>
   <li>Run <code>cl workflows</code> to list the definitions; the row numbers work in the next commands.</li>
 </ol>
 
@@ -199,7 +199,7 @@ and <code>cl workflows lint --file &lt;export.ttxw&gt;</code> checks an exported
 Check <code>cl env show</code> before you run them.</div>
 <ul>
   <li><strong>Both verbs only read.</strong> No <code>cl workflows</code> verb writes a definition. Change a workflow in the Workflow Designer, then run <code>lint</code>.</li>
-  <li><strong>Honest about what is known.</strong> A message that says "was not measured" marks engine behaviour nobody measured: treat it as unknown, not as harmless. Two things rest on the product owner's word and not on a measurement: that two differently named outputs of one action both fire (those findings say "can fire together"), and that a failing action with nothing on its Error output stops the instance as failed. The plugin's workflows skill says for each statement what it rests on.</li>
+  <li><strong>Honest about what is known.</strong> A message that says "was not measured" marks engine behaviour nobody measured: treat it as unknown, not as harmless. Some statements rest on the product owner's word and not on a measurement, for example that a failing action with nothing on its Error output stops the instance as failed. The plugin's workflows skill says for each statement what it rests on.</li>
   <li><strong>Your Claude.</strong> Ask it to review a workflow; with the plugin it reaches for <code>show</code> and <code>lint</code> by itself.</li>
 </ul>
 
