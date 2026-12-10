@@ -20,6 +20,9 @@ verified_against: "florencia routing probe 2026-06-26 (orient HIT, discoverabili
   `deploy_trusted_script`); drop to `cl` for anything the tools don't cover.
 - **Per-ObjectType conventions** auto-surface via the companion *ObjectType cheat-sheets*
   skill — or pull one directly with `cl howto <type>`.
+- **Workflows** (the definitions built in the Workflow Designer) are read with
+  `cl workflows show` and checked with `cl workflows lint`; the companion *workflows*
+  skill says how to read both.
 
 ## Read these to go deeper (pointers, not copies)
 

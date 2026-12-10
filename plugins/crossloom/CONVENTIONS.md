@@ -72,7 +72,7 @@ read the TrustedScript type sheet (below) and lint with **`cl validate-script
 ## Where the knowledge lives (not in this file)
 
 This file is conventions only. For actual CrossLoom knowledge, the plugin gives you
-three auto-firing Skills plus the `cl` corpus:
+four auto-firing Skills plus the `cl` corpus:
 
 - The **`crossloom:objects`** Skill — per-ObjectType cheat-sheets (the dispatcher
   routes you to the exact sheet for the type you're working on).
@@ -80,6 +80,8 @@ three auto-firing Skills plus the `cl` corpus:
   mental model + onboarding map.
 - The **`crossloom:connect`** Skill — fires when you can't connect (auth/env failures,
   `cl ping` fails); walks first-run environment setup.
+- The **`crossloom:workflows`** Skill — fires when you read, review, check or change
+  a workflow definition; `cl workflows show` and `cl workflows lint`.
 - **`cl howto <type>`** — the per-type sheet on the CLI. `cl howto` (no arg) lists
   the living set.
 - **MCP Resource** `cl://knowledge/<type>` — the same sheets via `ReadMcpResourceTool`.
