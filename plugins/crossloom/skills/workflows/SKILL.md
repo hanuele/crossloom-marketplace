@@ -29,14 +29,19 @@ nothing, measured on a dev instance, so a check after saving is the only guard.)
 - **Actions** are listed in stored order with an index: `[3] Title  (Category, alignment, x, y)`.
   The index is how edges and findings name an action. Stored order is creation order, not
   flow order: follow the edges to read the flow.
-- **Inputs** of an action are shown parsed. Three reference forms exist inside an input:
-  `&Name&` a global variable of the workflow, `|Name|` an instance variable, and `$Name$` an
-  output of another action. When the input names a sender, `$Name$` is read from that
-  action. Without a sender it reads the output of the previous action, the one whose edge
-  arrives (the product owner's statement; the Designer's own code looks the name up among
-  the arriving edges).
-- **Edges**: `[1] A --Output--> [2] B`. One edge per wired output. "mapped to `&G&`" means
-  the output's value is also written to that global variable.
+- **Inputs** of an action are shown split into parts. Three reference forms exist inside an
+  input: `&Name&` a global variable of the workflow, `|Name|` an instance variable, and
+  `$Name$` an output of another action. When the input names a sender, `$Name$` is read from
+  that action. Without a sender it reads the output of the previous action, the one whose
+  edge arrives (the product owner's statement; the Designer's own code looks the name up
+  among the arriving edges).
+  The split is lexical: a literal text that happens to hold two equal delimiters (`$5 and
+  $6`) is shown as a reference too. Whenever a part reads as a reference, the stored text
+  follows in `[stored: …]`: check it before you call something a reference. The Designer
+  itself takes only `$` + letters, digits and `_` + `$` as an output reference.
+- **Edges**: `[1] A --Output--> [2] B`, one line per edge. The same output of one action on
+  two lines is a fan-out. "mapped to `&G&`" means the output's value is also written to
+  that global variable.
 - **A CrossLoom Execute action** runs a Trusted Script, a Trusted SQL, a Lookup or another
   workflow. `show` adds a line `executes: Trusted Script "<title>"` (kind and title of the
   executable, resolved on the instance) and one line per parameter. Its `Parameters` input
@@ -47,7 +52,9 @@ nothing, measured on a dev instance, so a check after saving is the only guard.)
 
 ## What `lint` reports
 
-Findings come in three severities; the exit code is 1 only when there is an **error**.
+Findings come in three severities. The exit code is 1 when a finding is an **error**, and
+also when the definition could not be loaded or read (then one `Error: …` line is printed
+and there are no findings); warnings and hints alone exit 0.
 
 | Severity | Codes | Meaning |
 |---|---|---|
@@ -62,28 +69,32 @@ behaviour was not measured, the message says so: read that as "unknown", not as 
 
 Measured on a dev instance (2026-12-07 and 2026-12-09) unless marked:
 
-- **A fan-out is real parallel work, and nothing joins.** Wiring the same output of an
-  action to two followers starts two branches. The engine runs them as a queue. An action
-  that two branches reach runs once per branch (`rejoin`).
+- **A fan-out runs every branch, and nothing joins.** Wiring the same output of an action
+  to two followers starts two branches. The engine runs them one after another as a queue
+  (the lint does not predict the order). An action that two branches reach runs once per
+  branch (`rejoin`).
 - **The first End ends the instance.** When one branch reaches an End, what is still queued
-  from other branches is dropped (`end-drops-branches`).
+  from other branches is dropped (`end-drops-branches`). Measured for one output wired
+  twice; for two differently named outputs it follows from the next point, and the finding
+  says "can".
 - **A taken output without a follower ends its branch silently**, and the instance stays
   unfinished (`dead-end`, `no-end`, `unwired-output`).
 - **Two differently named outputs of one action** both fire when both are wired, unless they
-  are alternatives of which the engine takes one (`True` / `False`, `Loop` / `End`,
-  `Approved` / `Rejected`, the cases of a Switch Case, and `Error` against everything). That
-  they both fire is the product owner's statement, not a measurement; such findings say
-  "can".
+  are alternatives of which the engine takes one. That they both fire is the product
+  owner's statement, not a measurement; such findings say "can". The alternatives the lint
+  knows are `True` / `False`, `Loop` / `End`, `Approved` / `Rejected`, the cases of a Switch
+  Case, and `Error` against everything. The action catalogue does not mark alternatives, so
+  another pair that is in fact one is still reported, with "can".
 - **An action that fails with nothing wired to its `Error` output** stops the instance as
   failed (the product owner's statement, not measured). `unwired-error` lists those actions
   in one line; in three working definitions read on 2026-12-10 almost no action wired it.
 
 ## CrossLoom Execute checks
 
-`lint` and `show` ask the instance about each executable: one object read and one call of
-the Designer's own parameter helper per executable. **`--no-resolve` turns these calls
-off**; `lint --file` never makes them. Mind which environment is active before you run
-either verb (`cl env show`).
+`lint` and `show` ask the active instance about each executable: one object read, and one
+run of the Trusted Script that the Designer's own dialog calls for an executable's
+parameter names. **`--no-resolve` turns these calls off**; `lint --file` never makes them.
+Mind which environment is active before you run either verb (`cl env show`).
 
 - `execute-kind-mismatch`: the stored Action Type and the executable's real kind differ.
 - `execute-missing`: the instance shows no object with the stored id (deleted, or not
@@ -94,10 +105,16 @@ either verb (`cl env show`).
   variables.
 - `execute-parameter-not-passed` (Trusted SQL and Lookup only): a listed parameter is not
   passed.
-- The instance's list is not always usable: it can be empty for an executable that takes
-  parameters, and it can hold entries that are no names. `lint` then compares nothing and
-  says so in its last line, `Not checked against the instance: …`. Read that line: it is
-  the part of the definition nobody checked.
+- The instance's list is not always usable. It can be empty for an executable that takes
+  parameters, and it can hold entries that are no names. When it holds no usable name,
+  `lint` compares nothing for that action; when it holds names beside such entries, it
+  checks the passed names against them and skips the not-passed hint.
+- An instance that does not carry the parameter-names script gives no list at all. `lint`
+  then still checks kind and existence and reports the parameters as not checked
+  (`parameters: no usable list from the instance`). That says nothing about the workflow.
+- The last line of `lint`, `Not checked against the instance: …`, counts the Execute
+  actions for which a check did not run, with the reason. Read that line: it is the part
+  of the definition nobody checked.
 
 ## When you are asked to review a workflow
 
