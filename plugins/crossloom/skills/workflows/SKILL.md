@@ -158,8 +158,9 @@ odd calls all completed, their `Error` output did not fire, and the instance com
   was a text saying that the code was not found.
 - An empty Action Type (`execute-kind-mismatch`): nothing ran and no `Result` was set.
 
-Nothing fails, so no status shows them: the instance completes, and at most a value is
-wrong (the text in the second case). The lint is what flags them, before a run. The
+Nothing fails, so no status shows them: the instance completes, and the follower gets an
+empty result, an error text, or no value at all (in that run it wrote the literal text
+`$Result$`). The lint is what flags them, before a run. The
 `execute-kind-mismatch` message still says "what the engine does with it was not
 measured"; the `execute-missing` message says nothing about the run. Not measured:
 a mismatch in the other directions, a missing id for the other three Action Types, and
