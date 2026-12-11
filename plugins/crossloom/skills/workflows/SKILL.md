@@ -149,7 +149,8 @@ Mind which environment is active before you run either verb (`cl env show`).
   actions for which a check did not run, with the reason. Read that line: it is the part
   of the definition nobody checked.
 
-**A wrong CrossLoom Execute does not fail at run time** *(2026-12-11, one run each)*. Three
+**A wrong CrossLoom Execute does not fail at run time** *(2026-12-11: two runs of the
+first case, one each of the others)*. Three
 odd calls all completed, their `Error` output did not fire, and the instance completed:
 
 - Action Type Lookup with an id that names nothing (`execute-missing`): `Result` was an
@@ -233,7 +234,8 @@ Tracking view: https://…/view/app/…/object/…?InstanceID=5f0c2a1e-9b7d-4c3a
 
 - **The head** names the definition, the table the row was found in (`live` or
   `history`), the row status in words (`not finished (0)`, `completed (1)`,
-  `failed (2)`), and the number of entries in the status stack.
+  `failed (2)`), when the instance was created and last updated (with the age of the
+  last update), and the number of entries in the status stack.
 - **`Now:`** lists the actions that are in `Processing` or `Error` at the moment of the
   read. No `Now:` block means no action is in either state.
 - **The stack** is what the engine recorded, in its order: time, action status
@@ -268,7 +270,10 @@ workflow's variables and the object the instance was started with never leave it
 Both instance verbs run through your session's own test lookup, like `cl query`: the SQL
 text is saved in that lookup's definition, and for `trail` it holds the instance id. So
 they write that one object on the active instance: mind which environment is active
-(`cl env show`).
+(`cl env show`). Under Claude Code, `--text` reads the instance's stage first, through
+the same kind of call: on your session's test lookup, or on the environment's shared
+test lookup when the session has none yet, and also on an instance where the flag is
+then refused.
 
 ## When you are asked to review a workflow
 

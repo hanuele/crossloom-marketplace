@@ -168,7 +168,8 @@ Stack (3 entries):
   2026-11-30 08:15:03.127  completed   Read order
 <span class="new">      Variable OrderNo set to 4711</span>
   2026-11-30 08:15:04.14   processing  Check stock</pre>
-<p>For both verbs the database takes the instance document apart. What leaves it is counts, ids, times,
+<p>For both verbs the instance document stays in the database: for <code>trail</code> the database takes it apart,
+for <code>instances</code> it only tests it. What leaves it is counts, ids, times,
 action titles and states, and the status text only with <code>--text</code>. The workflow's variables and the object
 an instance was started with never leave it.</p>
 
@@ -200,12 +201,13 @@ On a busy instance the counts move between two reads.</p>
 
 <h2>Measured since 2.10.0</h2>
 <p>The 2.10.0 note said that some statements rested on the product owner's word and that others were
-not measured. Four things were measured on a dev instance on 11 December, each in one or two runs:</p>
+not measured. This was measured on a dev instance on 11 December, each case in one or two runs:</p>
 <table>
   <tr><th>What</th><th>Measured</th><th>The lint</th></tr>
   <tr><td>Differently named value outputs of one action</td><td>All of them fire when wired, one follower after the other.</td><td>Its findings say "can".</td></tr>
   <tr><td>An XpathQuery's <code>Result</code> and <code>IsEmpty</code></td><td>Alternatives: one fires, never both.</td><td>Does not know this pair and reports it with "can".</td></tr>
   <tr><td>An action that fails</td><td>Nothing on <code>Error</code>: the instance stops as failed. <code>Error</code> wired: that branch runs and the instance completes.</td><td><code>unwired-error</code> lists the actions without a follower on <code>Error</code>.</td></tr>
+  <tr><td>A <code>$Name$</code> that nothing set</td><td>It is written as its literal text.</td><td><code>unfed-reference</code> points at it.</td></tr>
   <tr><td>A wrong CrossLoom Execute</td><td>Three odd calls completed without any failure: a Lookup id that names nothing, a Trusted Script type with the id of a Lookup, an empty Action Type.</td><td>Nothing fails at run time; <code>execute-missing</code> and <code>execute-kind-mismatch</code> flag them before a run.</td></tr>
 </table>
 <p>The lint in 2.11.0 was written before these runs, so some of its messages still read "was not measured".
@@ -218,7 +220,7 @@ and for <code>trail</code> it holds the instance id. Check <code>cl env show</co
 <ul>
   <li><strong>They only look.</strong> No <code>cl workflows</code> verb starts, stops or deletes an instance.</li>
   <li><strong>From an instance to its definition.</strong> When the trail shows where an instance stopped, run <code>cl workflows lint</code> on its definition and hold the place against the findings: an output without a follower, an action with nothing on <code>Error</code>, a CrossLoom Execute the lint flags.</li>
-  <li><strong>Your Claude.</strong> Ask it why an instance is stuck; with the plugin it reaches for <code>instances</code>, <code>trail</code> and <code>lint</code> by itself, and it says what it cannot know.</li>
+  <li><strong>Your Claude.</strong> Ask it why an instance is stuck; the plugin teaches it to reach for <code>instances</code>, <code>trail</code> and <code>lint</code>, and to say what it cannot know.</li>
 </ul>
 
 <h2>Tell us what you see</h2>
