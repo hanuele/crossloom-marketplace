@@ -48,7 +48,7 @@ Draw the line at *"is this text, or is this code?"*:
   hand-edits it; CI re-hashes every sheet against the shipped `.manifest.json` on every push.
 - **The 4 Skills** — `objects` (the ObjectType dispatcher), `orient` (first contact),
   `connect` (first-run env setup), `workflows` (reading and checking workflow
-  definitions).
+  definitions, and seeing where an instance stopped).
 - **`CONVENTIONS.md`** — injected into every session by a SessionStart hook.
 - **`.mcp.json`** — the MCP server *registration* (`${CLAUDE_PLUGIN_ROOT}/bin/cl-mcp` since plugin 0.5.1 — one extensionless name, two files: `cl-mcp.cmd` on Windows, `#!/bin/sh` `cl-mcp` elsewhere, each picking the first interpreter that can import the wheel; the single polyglot `bin/cl-mcp.cmd` in 0.5.0; `python -m crossloom_cli.mcp.server` in 0.4.1; `cl mcp serve` before). This is **wiring, not
   capability**: it says how to launch the server, not what the server can do.
