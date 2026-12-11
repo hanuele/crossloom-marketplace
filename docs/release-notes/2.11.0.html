@@ -206,7 +206,7 @@ not measured. Four things were measured on a dev instance on 11 December, each i
   <tr><td>Differently named value outputs of one action</td><td>All of them fire when wired, one follower after the other.</td><td>Its findings say "can".</td></tr>
   <tr><td>An XpathQuery's <code>Result</code> and <code>IsEmpty</code></td><td>Alternatives: one fires, never both.</td><td>Does not know this pair and reports it with "can".</td></tr>
   <tr><td>An action that fails</td><td>Nothing on <code>Error</code>: the instance stops as failed. <code>Error</code> wired: that branch runs and the instance completes.</td><td><code>unwired-error</code> lists the actions without a follower on <code>Error</code>.</td></tr>
-  <tr><td>A wrong CrossLoom Execute</td><td>Three odd calls completed without any failure: a Lookup id that names nothing, a Trusted Script type with the id of a Lookup, an empty Action Type.</td><td><code>execute-missing</code> and <code>execute-kind-mismatch</code> are the only place where they show.</td></tr>
+  <tr><td>A wrong CrossLoom Execute</td><td>Three odd calls completed without any failure: a Lookup id that names nothing, a Trusted Script type with the id of a Lookup, an empty Action Type.</td><td>Nothing fails at run time; <code>execute-missing</code> and <code>execute-kind-mismatch</code> flag them before a run.</td></tr>
 </table>
 <p>The lint in 2.11.0 was written before these runs, so some of its messages still read "was not measured".
 The plugin's workflows skill says for each statement what it rests on.</p>

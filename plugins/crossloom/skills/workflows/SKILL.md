@@ -113,8 +113,8 @@ since. Each of those rests on the one or two runs it names, no more.
   output, the action ends in the state `Error`, the instance is failed, and no follower
   runs. With `Error` wired, the `Error` branch runs and receives the message, the action's
   other outputs do not fire, and the instance completes. `unwired-error` lists the actions
-  without a follower on `Error` in one line; its text still calls the first case the
-  product owner's statement. In three working definitions read on 2026-12-10 almost no
+  without a follower on `Error` in one line; its message states the first case plainly,
+  and the run bears it out. In three working definitions read on 2026-12-10 almost no
   action wired it.
 - **A `$Name$` that nothing set is written as its literal text** *(2026-12-11, one run: a
   follower wrote the text `$Result$`)*. That is the effect behind `unfed-reference`.
@@ -158,8 +158,10 @@ odd calls all completed, their `Error` output did not fire, and the instance com
   was a text saying that the code was not found.
 - An empty Action Type (`execute-kind-mismatch`): nothing ran and no `Result` was set.
 
-So the lint is the only place where these show; the instance looks healthy. The lint's
-messages for them still say "what the engine does with it was not measured". Not measured:
+Nothing fails, so no status shows them: the instance completes, and at most a value is
+wrong (the text in the second case). The lint is what flags them, before a run. The
+`execute-kind-mismatch` message still says "what the engine does with it was not
+measured"; the `execute-missing` message says nothing about the run. Not measured:
 a mismatch in the other directions, a missing id for the other three Action Types, and
 when `Error` fires for a CrossLoom Execute at all.
 
@@ -200,7 +202,7 @@ instances that nothing has moved yet. Where a maintenance job for it is schedule
 moves a completed instance from `ttx_WorkflowInstances` to
 `ttx_WorkflowInstances_History` one day after its last update, a failed one after five
 days, and an unfinished one never (the product owner's statement of 2026-12-11, not
-measured). On an instance without that job they stay live. The counts of a busy instance
+measured). On an instance without that job, nothing of it moves them. The counts of a busy instance
 move between two reads, and an instance row can be gone without a history row (seen on a
 dev instance on 2026-12-11; what removed those rows is not known): a missing instance is
 no proof that it completed.
@@ -253,8 +255,9 @@ stage cannot be read, the command prints one line (`the status text is not shown
 Claude Code on this instance: …. The trail without --text is available.`) and exits with
 code 1. A person who runs `cl` in their own terminal, outside Claude Code, is not gated.
 When `--text` is refused, do not fetch the text another way (for example with `cl query`
-on the instance table): tell the user what the trail without it shows, and that the
-tracking view shows the rest to them.
+on the instance table): tell the user what the trail without it shows, and that they
+can see the rest themselves: in the tracking view, or with `cl workflows trail <id> --text`
+in their own terminal, where it is not gated.
 
 **What is read.** The database takes the instance document apart. What leaves it is the
 stack entries' time, action id, action title and action status, the title, id and state of
