@@ -81,7 +81,9 @@ four auto-firing Skills plus the `cl` corpus:
 - The **`crossloom:connect`** Skill — fires when you can't connect (auth/env failures,
   `cl ping` fails); walks first-run environment setup.
 - The **`crossloom:workflows`** Skill — fires when you read, review, check or change
-  a workflow definition; `cl workflows show` and `cl workflows lint`.
+  a workflow definition (`cl workflows show`, `cl workflows lint`), or ask which of
+  its instances are unfinished and where one stopped (`cl workflows instances`,
+  `cl workflows trail`).
 - **`cl howto <type>`** — the per-type sheet on the CLI. `cl howto` (no arg) lists
   the living set.
 - **MCP Resource** `cl://knowledge/<type>` — the same sheets via `ReadMcpResourceTool`.

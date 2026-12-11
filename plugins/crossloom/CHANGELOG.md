@@ -1,5 +1,34 @@
 # Changelog — crossloom plugin
 
+## 0.7.0 — 2026-12-11
+
+**Wheel floor raised: `min_cl_version` `2.10.0` → `2.11.0`.** The `workflows` Skill
+covers workflow instances.
+
+- **The Skill `crossloom:workflows` teaches the two verbs crossloom-cli gained in
+  2.11.0.** `cl workflows instances` counts instances per definition and status and
+  lists one definition's unfinished instances, each with one of three words
+  (`processing`, `no action processing`, `held by a worker`); the Skill says what each
+  word can mean and that none names a cause. `cl workflows trail <instance id>` shows
+  where one instance stopped: its status stack and the actions in `Processing` or
+  `Error`. The Skill gives the rule of `--text` (the status text prints values the
+  workflow handled; under Claude Code it is shown only on an instance whose
+  `SystemStage` is `DEV`), says what leaves the database and what never does, and
+  where finished instances go (a scheduled job moves them to the history table).
+  It now also fires on a question about a stuck, unfinished or failed instance.
+- **The Skill's engine section carries the measurements of 2026-12-11**, each with the
+  runs it rests on: differently named value outputs of one action all fire; an
+  XpathQuery's `Result` and `IsEmpty` are alternatives; a failing action with nothing
+  wired to `Error` stops the instance as failed, and with `Error` wired that branch
+  runs; three wrong CrossLoom Execute calls complete without any failure. The lint of
+  2.11.0 was written before these runs, and the Skill says where its messages still
+  read "can" or "was not measured".
+- **The floor moves to 2.11.0** because the Skill routes to the two new verbs, which do
+  not exist in an older wheel. The SessionStart `check_wheel_version.py` nudge now
+  asks every developer below 2.11.0 to run `cl update`.
+- `CONVENTIONS.md`, the `orient` Skill and `docs/UPDATING.md` name the instance verbs.
+  No hook, MCP-wiring or knowledge-sheet change.
+
 ## 0.6.0 — 2026-12-10
 
 **Wheel floor raised: `min_cl_version` `1.0.0` → `2.10.0`.** A fourth Skill, `workflows`.

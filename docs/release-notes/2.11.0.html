@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>crossloom-cli 2.11.0: see where a workflow instance stopped</title>
+<style>
+  :root {
+    --bg: #f7f6f3; --card: #ffffff; --ink: #1d2430; --soft: #5b6676; --line: #dcdfe5;
+    --accent: #1f6f8b; --code-bg: #10151c; --code-ink: #e6edf3; --code-dim: #8b98a8;
+    --err: #b3261e; --warn: #9a6200; --hint: #1f6f8b;
+    --err-bg: #fbe9e7; --warn-bg: #fdf1d8; --hint-bg: #e3f1f6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12161c; --card: #1a2029; --ink: #e8ecf1; --soft: #a3aebc; --line: #2c3542;
+      --accent: #6cc0dc; --code-bg: #0b0f14; --code-ink: #e6edf3; --code-dim: #8b98a8;
+      --err: #ff8a80; --warn: #f2c46d; --hint: #6cc0dc;
+      --err-bg: #3a1d1b; --warn-bg: #3a2e14; --hint-bg: #15303a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 860px; margin: 0 auto; padding: 48px 24px 72px; }
+  header .kicker { color: var(--accent); font-weight: 600; letter-spacing: .04em; font-size: 14px; text-transform: uppercase; }
+  h1 { font-size: 38px; line-height: 1.15; margin: 8px 0 12px; letter-spacing: -.01em; }
+  h2 { font-size: 24px; margin: 48px 0 12px; letter-spacing: -.005em; }
+  p { margin: 0 0 14px; }
+  .lede { font-size: 20px; color: var(--soft); max-width: 46em; }
+  .meta { color: var(--soft); font-size: 14px; margin-top: 16px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 28px 0 8px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 18px 16px; }
+  .card h3 { margin: 0 0 6px; font-size: 17px; }
+  .card p { margin: 0; color: var(--soft); font-size: 15px; line-height: 1.5; }
+  code { font-family: ui-monospace, "Cascadia Code", Consolas, Menlo, monospace; font-size: .9em; }
+  p code, li code, td code { background: var(--card); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+  pre {
+    background: var(--code-bg); color: var(--code-ink); border-radius: 12px; padding: 16px 18px;
+    overflow-x: auto; font: 13.5px/1.55 ui-monospace, "Cascadia Code", Consolas, Menlo, monospace; margin: 12px 0 18px;
+  }
+  pre.wide { font-size: 12.5px; }
+  .meta a, p a { color: var(--accent); }
+  pre .dim { color: var(--code-dim); }
+  pre .new { color: #7ee2a8; }
+  pre .w { color: #f2c46d; }
+  pre .h { color: #6cc0dc; }
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 12px 0; }
+  .steps li { counter-increment: s; position: relative; padding: 0 0 12px 40px; }
+  .steps li::before {
+    content: counter(s); position: absolute; left: 0; top: 1px; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--accent); color: var(--bg); font-weight: 700; font-size: 14px; display: grid; place-items: center;
+  }
+  figure { margin: 18px 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+  figcaption { color: var(--soft); font-size: 15px; margin-top: 10px; }
+  svg { width: 100%; height: auto; display: block; }
+  .node { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
+  .node.hot { stroke: var(--warn); stroke-width: 2.5; fill: var(--warn-bg); }
+  .lbl { fill: var(--ink); font: 14px system-ui, sans-serif; text-anchor: middle; dominant-baseline: middle; }
+  .sub { fill: var(--soft); font: 12px system-ui, sans-serif; text-anchor: middle; }
+  .edge { stroke: var(--ink); stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+  .edge.a { stroke: var(--accent); stroke-width: 2.2; marker-end: url(#arrow-a); }
+  .ah { fill: var(--accent); }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 18px; font-size: 15.5px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--soft); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+  .tag { display: inline-block; border-radius: 999px; padding: 1px 10px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .tag.err { color: var(--err); background: var(--err-bg); }
+  .tag.warn { color: var(--warn); background: var(--warn-bg); }
+  .tag.hint { color: var(--hint); background: var(--hint-bg); }
+  .note { border-left: 4px solid var(--accent); background: var(--card); padding: 12px 16px; border-radius: 0 10px 10px 0; margin: 16px 0; }
+  .note strong { display: block; margin-bottom: 2px; }
+  ul { padding-left: 22px; margin: 8px 0 14px; }
+  li { margin-bottom: 6px; }
+  footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--soft); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <div class="kicker">Release note · crossloom-cli 2.11.0 · plugin 0.7.0</div>
+  <h1>See where a workflow instance stopped</h1>
+  <p class="lede">Two new verbs look at the instances of a workflow: which ones are unfinished,
+  and where one of them stopped. Your Claude knows them too.</p>
+  <div class="meta">11 December 2026 · builds on <a href="2.10.0.html">2.10.0: read and check workflows</a></div>
+</header>
+
+<div class="cards">
+  <div class="card"><h3>cl workflows instances</h3><p>Instances per definition and status, and for one definition the unfinished ones with their age.</p></div>
+  <div class="card"><h3>cl workflows trail</h3><p>One instance's status stack: which actions ran, when, and which action it is in now.</p></div>
+  <div class="card"><h3>The workflows skill</h3><p>The Claude Code plugin teaches your Claude both verbs, and what was measured on the engine since 2.10.0.</p></div>
+</div>
+
+<h2>Get it</h2>
+<ol class="steps">
+  <li>Run <code>cl update</code>, then <code>cl --version</code>. It reads <code>2.11.0</code> or newer.</li>
+  <li>The plugin (0.7.0) arrives at a start of Claude Code when auto-update is on for the marketplace. If <code>/plugin</code> still shows an older version, run <code>/plugin marketplace update crossloom</code> and then <code>/reload-plugins</code>. The plugin reminds you at the start of a session in a CrossLoom project folder when your wheel is older than 2.11.0.</li>
+  <li>Run <code>cl workflows</code> to list the definitions; the row numbers work in the next commands.</li>
+</ol>
+
+<h2>1 · Which instances are unfinished</h2>
+<p><code>cl workflows instances</code> counts the instances of every definition that has some:
+the live instance table first, then the history table. Definitions with unfinished instances come first.</p>
+<pre class="wide">Definition             not finished  completed  failed  hist. completed  hist. failed  oldest unfinished
+---------------------  ------------  ---------  ------  ---------------  ------------  -----------------
+Order intake                      <span class="w">2</span>          5       1              140             3             <span class="w">10d 3h</span>
+Invoice export                    0         12       0              980             0
+---------------------  ------------  ---------  ------  ---------------  ------------  -----------------
+Total (2 definitions)             2         17       1             1120             3</pre>
+<p>With a row number or a definition id it lists that definition's unfinished instances:
+id, age of the last update, one of three words, and the link to the tracking view.
+(The link is shortened here.)</p>
+<pre>Order intake (b3d1e8f2-0a4c-4f6e-9d27-1c5a7e3b9f04)
+  live:    2 not finished, 5 completed, 1 failed
+  history: 140 completed, 3 failed
+Unfinished: 2
+  5f0c2a1e-9b7d-4c3a-8e21-6d4f0a9b1c77  last update 10d 3h ago  <span class="w">processing</span>  https://…
+  e1d2c3b4-a5f6-4789-9abc-def012345678  last update 0d 18h ago  <span class="h">no action processing</span>  https://…
+<span class="dim">processing: an action of the instance is in `Processing`. That can be a running instance or
+one that hangs in that action: ...
+no action processing: no action of the instance is in `Processing`. That can be ...</span></pre>
+
+<table>
+  <tr><th>Word</th><th>What the row shows</th><th>What it can mean</th></tr>
+  <tr><td><code>processing</code></td><td>An action is in <code>Processing</code>.</td><td>A running instance, or one that hangs in that action. The age is a hint, no more.</td></tr>
+  <tr><td><code>no action processing</code></td><td>No action is in <code>Processing</code>.</td><td>An instance whose last branch ended on an output without a follower, or one read between two actions.</td></tr>
+  <tr><td><code>held by a worker</code></td><td>The row names a worker.</td><td>Not measured for an instance that does not move.</td></tr>
+</table>
+<p>None of the three words names a cause. The CLI prints a sentence for each word that occurs,
+and each sentence says "can" on purpose.</p>
+
+<h2>2 · Where one instance stopped</h2>
+<p><code>cl workflows trail &lt;instance id&gt;</code> prints the head of the instance, the actions that are
+in <code>Processing</code> or <code>Error</code> now, and the status stack the engine recorded.</p>
+<pre>Instance 5f0c2a1e-9b7d-4c3a-8e21-6d4f0a9b1c77
+  definition:  Order intake (b3d1e8f2-0a4c-4f6e-9d27-1c5a7e3b9f04)
+  table:       live
+  status:      not finished (0)
+  created:     2026-11-30 08:15:02
+  last update: 2026-11-30 08:15:04 (10d 3h ago)
+  stack:       3 entries
+<span class="w">Now:
+  processing  Check stock (7a2e4c6b-1d3f-4b5a-9c8e-0f1a2b3c4d5e)</span>
+Stack (3 entries):
+  2026-11-30 08:15:02.113  completed   Start
+  2026-11-30 08:15:03.127  completed   Read order
+  2026-11-30 08:15:04.14   processing  Check stock
+Tracking view: https://…?InstanceID=5f0c2a1e-9b7d-4c3a-8e21-6d4f0a9b1c77</pre>
+<p>The stack shows the last 50 entries; <code>--last N</code> sets another number and <code>--all</code> shows all.
+The last entry is not always the action the instance is in: read the <code>Now:</code> block for that.
+The verb finds an instance in the live and in the history table.</p>
+
+<h2>The status text stays in the database</h2>
+<div class="note"><strong>Off by default, and gated for your Claude.</strong>
+Each stack entry also has a status text, and that text prints values the workflow handled
+(a variable and the value it was set to). <code>--text</code> shows it under each entry.
+Under Claude Code, <code>--text</code> works only on an instance whose <code>SystemStage</code> setting is <code>DEV</code>;
+anywhere else the command answers with one line and exit code 1, and the trail without <code>--text</code> still works.
+When you run <code>cl</code> yourself in a terminal, the flag is not gated.</div>
+<pre><span class="dim">$ cl workflows trail 5f0c2a1e-9b7d-4c3a-8e21-6d4f0a9b1c77 --text</span>
+<span class="dim">  ...</span>
+Stack (3 entries):
+  2026-11-30 08:15:02.113  completed   Start
+<span class="new">      Workflow started</span>
+  2026-11-30 08:15:03.127  completed   Read order
+<span class="new">      Variable OrderNo set to 4711</span>
+  2026-11-30 08:15:04.14   processing  Check stock</pre>
+<p>For both verbs the database takes the instance document apart. What leaves it is counts, ids, times,
+action titles and states, and the status text only with <code>--text</code>. The workflow's variables and the object
+an instance was started with never leave it.</p>
+
+<h2>Where finished instances go</h2>
+<figure>
+  <svg viewBox="0 0 760 150" role="img" aria-label="Finished instances stay in the live table until a scheduled job moves them to the history table">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+      <marker id="arrow-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+    </defs>
+    <g color="currentColor">
+      <rect class="node" x="20" y="40" width="240" height="70" rx="10"/>
+      <text class="lbl" x="140" y="66">Live instance table</text>
+      <text class="sub" x="140" y="90">not finished · completed · failed</text>
+      <rect class="node" x="500" y="40" width="240" height="70" rx="10"/>
+      <text class="lbl" x="620" y="66">History table</text>
+      <text class="sub" x="620" y="90">hist. completed · hist. failed</text>
+      <path class="edge a" d="M260 75 L498 75"/>
+      <text class="sub" x="380" y="58">completed: after 1 day</text>
+      <text class="sub" x="380" y="98">failed: after 5 days</text>
+      <text class="sub" x="380" y="118">not finished: never</text>
+    </g>
+  </svg>
+  <figcaption>Completed and failed instances stay in the live table until a scheduled maintenance job moves them
+  to the history table, where that job is set up. This is the product owner's description, not a measurement.</figcaption>
+</figure>
+<p>So <code>completed</code> and <code>failed</code> in the live columns are instances nothing has moved yet.
+On a busy instance the counts move between two reads.</p>
+
+<h2>Measured since 2.10.0</h2>
+<p>The 2.10.0 note said that some statements rested on the product owner's word and that others were
+not measured. Four things were measured on a dev instance on 11 December, each in one or two runs:</p>
+<table>
+  <tr><th>What</th><th>Measured</th><th>The lint</th></tr>
+  <tr><td>Differently named value outputs of one action</td><td>All of them fire when wired, one follower after the other.</td><td>Its findings say "can".</td></tr>
+  <tr><td>An XpathQuery's <code>Result</code> and <code>IsEmpty</code></td><td>Alternatives: one fires, never both.</td><td>Does not know this pair and reports it with "can".</td></tr>
+  <tr><td>An action that fails</td><td>Nothing on <code>Error</code>: the instance stops as failed. <code>Error</code> wired: that branch runs and the instance completes.</td><td><code>unwired-error</code> lists the actions without a follower on <code>Error</code>.</td></tr>
+  <tr><td>A wrong CrossLoom Execute</td><td>Three odd calls completed without any failure: a Lookup id that names nothing, a Trusted Script type with the id of a Lookup, an empty Action Type.</td><td><code>execute-missing</code> and <code>execute-kind-mismatch</code> are the only place where they show.</td></tr>
+</table>
+<p>The lint in 2.11.0 was written before these runs, so some of its messages still read "was not measured".
+The plugin's workflows skill says for each statement what it rests on.</p>
+
+<h2>Good to know</h2>
+<div class="note"><strong>Both verbs call the active instance.</strong>
+They run through your session's own test lookup, like <code>cl query</code>: the SQL text is saved in that lookup,
+and for <code>trail</code> it holds the instance id. Check <code>cl env show</code> before you run them.</div>
+<ul>
+  <li><strong>They only look.</strong> No <code>cl workflows</code> verb starts, stops or deletes an instance.</li>
+  <li><strong>From an instance to its definition.</strong> When the trail shows where an instance stopped, run <code>cl workflows lint</code> on its definition and hold the place against the findings: an output without a follower, an action with nothing on <code>Error</code>, a CrossLoom Execute the lint flags.</li>
+  <li><strong>Your Claude.</strong> Ask it why an instance is stuck; with the plugin it reaches for <code>instances</code>, <code>trail</code> and <code>lint</code> by itself, and it says what it cannot know.</li>
+</ul>
+
+<h2>Tell us what you see</h2>
+<p>These verbs were built against one dev instance. Yours will show what is missing: a word that misleads,
+a trail that is slow or wrong, an instance the verbs do not find. Tell Peter.</p>
+
+<footer>crossloom-cli 2.11.0 · crossloom plugin 0.7.0 · The examples on this page are made up.</footer>
+
+</main>
+</body>
+</html>
