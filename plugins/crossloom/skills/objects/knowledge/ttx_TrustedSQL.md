@@ -31,7 +31,8 @@
   ServiceName, LogLevel, AppID, TargetID` (INFORMATION_SCHEMA).
 - **`cmdTimeout` is real** — long-running statements get cut; check it before
   blaming the SQL.
-- **Date literals**: `cl query` prepends `SET DATEFORMAT ymd;` for you, but a
+- **Date literals**: `cl query` prepends `SET DATEFORMAT ymd;` for you (not on a
+  `--lookup` whose connection names another database, nor with `--no-dateformat`), but a
   TrustedSQL body runs under the connection's own locale (German `dmy`)
   — use ISO-8601 with `T`-separator (`'2026-06-10T10:00:00'`) inside `CMD`.
 

@@ -76,6 +76,9 @@
 
 ## See also
 - `cl query "SELECT ..."` — ad-hoc SQL via the test lookup (auto `SET DATEFORMAT ymd`)
+- `cl query --lookup <uuid> "SELECT ..."` — on that lookup's own connection. The
+  prefix is left out when the connection type names another database (PostgreSQL,
+  MySQL, Oracle, ...); if it still gets in the way, `--no-dateformat` leaves it out.
 - `cl diff <uuid>` — version history; `cl schema tables [filter]`
 - `cl://playbook/08-lookups-and-queries` — execute API, full workflow
 - `cl://reference/known-pitfalls` — date-literal locale trap for raw callers
